@@ -183,6 +183,7 @@ def hacer_sim(cfgs, titulo):
             .replace("__SIMCORREO__", SIMCORREO)
             .replace("__SIMJS__", SIMJS.replace("__CORREOS__",
                  js({c["id"]: CORREOS[c["id"]] for c in cfgs}))))
+    h = h.replace("<head>", '<head><meta name="robots" content="noindex,nofollow,noarchive">', 1)
     return h.replace("__CONFIG__", "const CFGS = " + js(con_fotos(cfgs)) + ";\nconst API = '';\nconst SIM = true;")
 
 # las simulaciones son privadas: fuera de los buscadores
@@ -198,6 +199,17 @@ def guardar_sim(carpeta, cfgs, titulo):
 guardar_sim(SIMDIR, CFGS, "Simulación · Diciembre contigo")          # la completa, con los dos
 for c in CFGS:                                                        # una por calendario
     guardar_sim(SIMDIR / c["id"], [c], "Simulación · " + c["nombre"])
+
+# Las mismas simulaciones dentro de docs/, que es lo que publica GitHub Pages (gratis e ilimitado).
+# La carpeta lleva un nombre que no se adivina: el repo es público, así que es lo único que las tapa.
+SIM_PAGES = {
+    "sim-dc-89c0c73d49": None,          # la completa, con los dos calendarios
+    "sim-br-58e330418b": "breanyelys",  # la de Fraylin
+}
+for carpeta, solo in SIM_PAGES.items():
+    cfgs = CFGS if solo is None else [c for c in CFGS if c["id"] == solo]
+    titulo = "Simulación · Diciembre contigo" if solo is None else "Simulación · " + cfgs[0]["nombre"]
+    guardar_sim(OUT / carpeta, cfgs, titulo)
 
 print("ok", [len((OUT/c['id']/'index.html').read_text()) for c in CFGS],
       [len((SIMDIR/c['id']/'index.html').read_text()) for c in CFGS])
