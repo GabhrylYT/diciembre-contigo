@@ -1,0 +1,7 @@
+generador/.correo_sim.*
+pruebas/capturas/
+__pycache__/
+.DS_Store
+supabase/.temp/
+supabase/.branches/
+.env

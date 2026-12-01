@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diciembre contigo · Valerie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tierno, íntimo, juguetón y muy navideño
+   IDEA: un calendario de Adviento de cartón con 25 puertitas, bajo luces de Navidad
+   PICTURE: el tablero con nieve encima, foquitos alrededor y puertas que se abren
+   COLOUR and TYPE: el color favorito de ella manda (azul o morado) + dorado; Fraunces + Caveat + DM Sans
+   LAYOUT: guirnalda arriba, título modesto, tablero a pantalla completa, carta en modal */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg) 62%) fixed;background-color:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+#nieve,#cielo{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.est{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.15;transform:scale(.6)}}
+.fugaz{position:absolute;width:130px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);transform:rotate(-24deg);opacity:0;animation:fuga 9s linear infinite}
+@keyframes fuga{0%{opacity:0;translate:0 0}2%{opacity:1}9%{opacity:0;translate:-340px 150px}100%{opacity:0;translate:-340px 150px}}
+main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 max(4vw,14px) 40px}
+/* Guirnalda de luces */
+.guirnalda{position:relative;height:46px;margin:0 calc(-1*max(4vw,14px)) 6px}
+.guirnalda svg{position:absolute;inset:0;width:100%;height:40px}
+.foco{position:absolute;width:12px;height:18px;margin:-2px 0 0 -6px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--c);box-shadow:0 0 12px 3px var(--c);animation:foco 1.6s ease-in-out infinite alternate}
+.foco::before{content:"";position:absolute;top:-4px;left:3px;width:6px;height:5px;border-radius:2px;background:#3b3b3b}
+@keyframes foco{to{opacity:.35;box-shadow:0 0 2px 0 var(--c)}}
+header{position:relative;text-align:center;margin-bottom:clamp(22px,3vw,34px)}
+.adorno{position:absolute;top:-10px;width:34px;transform-origin:50% 0;animation:mece 3.2s ease-in-out infinite}
+.adorno.izq{left:2%}.adorno.der{right:2%;animation-delay:-1.6s}
+@keyframes mece{0%,100%{transform:rotate(9deg)}50%{transform:rotate(-9deg)}}
+.para{font:700 clamp(28px,5.5vw,40px)/1 Caveat,cursive;color:var(--acc);margin:6px 0 6px}
+h1{font:700 clamp(36px,7vw,58px)/1.02 Fraunces,Georgia,serif;margin:0;text-wrap:balance;letter-spacing:-.01em}
+.sub{color:var(--soft);margin:10px auto 0;max-width:46ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:99px;padding:6px 14px;font-size:14px;white-space:nowrap}
+.chip b{color:var(--oro)}
+/* Aviso por correo */
+.aviso{margin:20px auto 0;max-width:560px;background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid var(--acc);border-radius:18px;padding:16px;text-align:left}
+.aviso-txt{display:grid;gap:2px;margin-bottom:12px}.aviso-txt strong{font:700 18px/1.2 Fraunces,Georgia,serif}.aviso-txt span{color:var(--soft);font-size:15px}
+.aviso-fila{display:flex;gap:8px;flex-wrap:wrap}
+.aviso input{flex:1 1 200px;min-height:48px;border-radius:12px;border:1.5px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:var(--ink);font:16px "DM Sans",sans-serif;padding:0 14px}
+.aviso input::placeholder{color:var(--soft);opacity:.7}.aviso input:focus{outline:none;border-color:var(--oro);box-shadow:0 0 0 3px rgba(255,215,122,.3)}
+.btn-aviso{-webkit-appearance:none;appearance:none;border:0;font:inherit;min-height:48px;padding:0 22px;border-radius:12px;background:var(--oro);color:#2a1a05;font-weight:700;cursor:pointer;flex:0 0 auto}
+.btn-aviso:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.btn-aviso[disabled]{opacity:.6;cursor:wait}
+.aviso-msg{margin:10px 0 0;font-size:15px}.aviso-msg:empty{display:none}
+.aviso.listo .aviso-fila{display:none}.aviso.listo .aviso-msg{font:700 22px/1.25 Caveat,cursive;color:var(--acc);margin:0}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:420px){.btn-aviso{flex:1 1 100%}}
+/* Tablero */
+.tablero{position:relative;background:linear-gradient(160deg,var(--tab1),var(--tab2));border-radius:22px;padding:clamp(14px,2.4vw,22px);box-shadow:0 30px 60px -20px rgba(0,0,0,.7),inset 0 0 0 2px rgba(255,255,255,.25),inset 0 0 0 8px rgba(0,0,0,.15)}
+.tablero::before{content:"";position:absolute;left:10px;right:10px;top:-12px;height:22px;background:radial-gradient(circle at 50% 100%,#fff 62%,transparent 64%) 0 0/28px 22px repeat-x;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25));z-index:3;pointer-events:none}
+.bombillo{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--c);box-shadow:0 0 10px 2px var(--c);z-index:2;pointer-events:none;animation:foco 1.2s ease-in-out infinite alternate}
+.grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(92px,1fr);grid-auto-flow:dense;gap:clamp(6px,1.2vw,12px)}
+.celda{position:relative;min-height:78px;-webkit-perspective:700px;perspective:700px;border-radius:12px;background:rgba(0,0,0,.45);box-shadow:inset 0 3px 10px rgba(0,0,0,.7)}
+.celda.grande{grid-column:span 2;grid-row:span 2}
+.celda.ancha{grid-column:span 2}
+.dentro{position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;border-radius:12px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,var(--in1),var(--in2) 70%);color:var(--inic)}
+.dentro svg{width:42%;max-width:56px;height:auto}
+.puerta{-webkit-appearance:none;appearance:none;border:0;margin:0;font:inherit;box-sizing:border-box;position:absolute;top:0;left:0;width:100%;height:100%;z-index:1;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-transform-origin:left center;transform-origin:left center;transition:transform .9s cubic-bezier(.3,1.4,.5,1);display:flex;align-items:flex-end;justify-content:flex-start;padding:10px 12px;box-shadow:0 2px 0 rgba(255,255,255,.2) inset,0 -3px 0 rgba(0,0,0,.25) inset,0 6px 14px rgba(0,0,0,.35)}
+.puerta:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+.lista .puerta:hover,.cerrada .puerta:hover{transform:translateY(-3px) rotate(-1.2deg)}
+.puerta .n{font:700 clamp(26px,4vw,40px)/1 Fraunces,Georgia,serif}
+.grande .puerta .n{font-size:clamp(48px,9vw,86px)}
+.puerta .cand{position:absolute;top:9px;right:10px;width:16px;height:16px;opacity:.7}
+.puerta .copo{position:absolute;top:8px;left:10px;width:15px;height:15px;opacity:.45}
+.puerta .emo{position:absolute;top:6px;left:8px;font-size:24px;line-height:1;animation:late 2.4s ease-in-out infinite}
+.abierta .puerta .emo{opacity:.35;animation:none}
+.puerta .lazo{position:absolute;inset:0;pointer-events:none;border-radius:12px;background:linear-gradient(90deg,transparent 46%,var(--oro) 46% 54%,transparent 54%),linear-gradient(transparent 46%,var(--oro) 46% 54%,transparent 54%)}
+.puerta .mono{position:absolute;left:50%;top:50%;width:52px;margin:-20px 0 0 -26px;animation:late 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes late{50%{transform:scale(1.12) rotate(-4deg)}}
+.c0{background:var(--d0);color:var(--t0)}.c1{background:var(--d1);color:var(--t1)}.c2{background:var(--d2);color:var(--t2)}
+.c3{background:var(--d3);color:var(--t3)}.c5{background:var(--d5);color:var(--t5)}
+.c4{background:repeating-linear-gradient(45deg,var(--d2) 0 10px,var(--d0) 10px 20px);color:var(--t2)}
+.c4 .n{background:var(--d2);padding:2px 8px;border-radius:8px}
+.abierta .puerta{-webkit-transform:rotateY(-108deg);transform:rotateY(-108deg)}
+.abierta .puerta .n,.abierta .puerta .cand,.abierta .puerta .copo{opacity:.35}
+.cerrada .puerta.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-5px) rotate(-1deg)}40%,80%{transform:translateX(5px) rotate(1deg)}}
+.hoy .puerta{animation:brillo 2.2s ease-in-out infinite}
+@keyframes brillo{0%,100%{box-shadow:0 0 0 2px var(--oro),0 0 8px rgba(255,215,122,.4)}50%{box-shadow:0 0 0 3px var(--oro),0 0 28px 6px rgba(255,215,122,.7);transform:translateY(-2px)}}
+.pie{text-align:center;color:var(--soft);font-size:14px;margin-top:24px}
+/* Toast */
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);background:var(--cb);color:var(--cink);padding:12px 18px;border-radius:14px;font-weight:500;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .35s;z-index:30;max-width:min(92vw,420px);text-align:center}
+#toast.ver{transform:translate(-50%,0)}
+/* Carta */
+#velo{position:fixed;inset:0;background:rgba(3,6,16,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;place-items:center;padding:16px;z-index:20}
+#velo.ver{display:grid}
+.carta{position:relative;width:min(520px,100%);max-height:90vh;overflow:auto;background:var(--cb);color:var(--cink);border-radius:18px;padding:30px clamp(20px,5vw,36px) 26px;box-shadow:0 30px 70px rgba(0,0,0,.55);animation:sube .55s cubic-bezier(.2,1.3,.4,1)}
+.carta::before{content:"";position:absolute;inset:8px;border:1.5px dashed var(--cv);opacity:.35;border-radius:12px;pointer-events:none}
+.carta .ramita{position:absolute;top:-6px;left:14px;width:70px;pointer-events:none}
+@keyframes sube{from{transform:translateY(40px) scale(.9) rotate(-2deg);opacity:0}}
+.cerrar{-webkit-appearance:none;appearance:none;border:0;background:none;position:absolute;top:10px;right:10px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;cursor:pointer;color:var(--cv);font-size:26px;line-height:1}
+.cerrar:focus-visible{outline:3px solid var(--cv)}
+.etq{display:inline-block;background:var(--cv);color:#fff;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:500}
+.carta h2{font:700 clamp(26px,5vw,34px)/1.1 Fraunces,Georgia,serif;margin:12px 0 10px;text-wrap:balance}
+.texto{font:500 clamp(23px,4.4vw,27px)/1.3 Caveat,cursive;white-space:pre-line;margin:0}
+.firma{font:700 24px/1 Caveat,cursive;color:var(--cv);text-align:right;margin:16px 0 0}
+.extra{margin-top:16px}
+.ticket{display:flex;align-items:stretch;border-radius:12px;overflow:hidden;background:var(--cv);color:#fff}
+.ticket .l{flex:1;padding:14px 16px}.ticket .l small{opacity:.85}
+.ticket .l strong{display:block;font:700 20px/1.2 Fraunces,serif;margin-top:2px}
+.ticket .r{width:76px;border-left:2px dashed rgba(255,255,255,.5);display:grid;place-items:center;font:700 13px/1.1 "DM Sans";text-align:center;background:rgba(255,255,255,.14);padding:6px}
+.btn{-webkit-appearance:none;appearance:none;border:0;font:inherit;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:12px;background:var(--cv);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+.opciones{display:grid;gap:8px}
+.opciones .btn{background:rgba(0,0,0,.06);color:var(--cink);justify-content:flex-start;font-weight:500;text-align:left}
+.opciones .btn.bien{background:#2e7d5b;color:#fff}.opciones .btn.mal{background:rgba(200,40,70,.15)}
+.resp{font:700 24px/1.25 Caveat,cursive;color:var(--cv);margin:10px 0 0}
+.yt{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;margin-bottom:10px;background:#000}.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.polaroid{background:#fff;padding:10px 10px 34px;box-shadow:0 8px 20px rgba(0,0,0,.18);transform:rotate(-2deg);width:fit-content;max-width:min(340px,100%);margin:6px auto 0}
+.polaroid img{display:block;max-width:100%;max-height:52vh;width:auto;height:auto}
+.tema{display:inline-block;margin:0 0 10px;background:rgba(0,0,0,.06);border-radius:99px;padding:6px 14px;font-weight:700;font-size:15px}
+.polaroid .vacia{width:300px;max-width:100%;aspect-ratio:4/3;display:grid;place-items:center;background:linear-gradient(135deg,var(--in1),var(--in2));color:var(--inic);font:700 22px Caveat,cursive;text-align:center;padding:12px}
+/* Boleto tapado dentro de la carta */
+.tkt{-webkit-appearance:none;appearance:none;border:0;font:inherit;width:100%;display:flex;align-items:stretch;border-radius:14px;overflow:hidden;background:var(--cv);color:#fff;cursor:pointer;text-align:left;position:relative;box-shadow:0 10px 24px -8px var(--cv);animation:llama 2.4s ease-in-out infinite;-webkit-mask:radial-gradient(circle at 0 50%,transparent 12px,#000 13px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 12px,#000 13px) right/51% 100% no-repeat;mask:radial-gradient(circle at 0 50%,transparent 12px,#000 13px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 12px,#000 13px) right/51% 100% no-repeat}
+.tkt::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%);background-size:250% 100%;animation:brilla 2.6s linear infinite;pointer-events:none}
+@keyframes brilla{from{background-position:150% 0}to{background-position:-100% 0}}
+@keyframes llama{0%,100%{transform:rotate(0)}6%{transform:rotate(-2deg) scale(1.02)}12%{transform:rotate(2deg) scale(1.02)}18%{transform:rotate(0)}}
+.tkt:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+.tkt-l{flex:1;padding:16px 18px 16px 26px}.tkt-l small{display:block;opacity:.85;font-size:13px;font-weight:700;letter-spacing:.06em}
+.tkt-l strong{display:block;font:700 22px/1.2 Fraunces,serif;margin-top:4px}
+.tkt-r{width:78px;border-left:2px dashed rgba(255,255,255,.55);display:grid;place-items:center;font:700 40px Fraunces,serif;background:rgba(255,255,255,.12)}
+/* Boleto de cine */
+.bvelo{position:fixed;inset:0;background:rgba(3,6,16,.9);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;place-items:center;padding:14px;z-index:25;overflow:auto}
+.bvelo.ver{display:grid}
+.bcaja{position:relative;width:min(520px,100%);text-align:center;animation:boleto .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes boleto{from{transform:translateY(60px) rotate(-8deg) scale(.7);opacity:0}}
+.bcaja img{display:block;width:100%;max-height:72vh;object-fit:contain;border-radius:14px;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6));-webkit-touch-callout:default}
+.bcarga{min-height:50vh;display:grid;place-items:center;color:var(--soft);font:700 26px Caveat,cursive}
+.bnota{color:#fff;font:700 24px/1.2 Caveat,cursive;margin:14px 0 4px}.bnota small{display:block;font:14px "DM Sans";color:var(--soft);margin-top:4px}
+.bbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.bbtns .btn{flex:1 1 200px;min-height:50px;font-size:16px}.bbtns .btn.sec{background:rgba(255,255,255,.14);color:#fff}
+.bcerrar{top:-6px;right:-4px;color:#fff;background:rgba(255,255,255,.15);z-index:2}
+.cor{position:fixed;pointer-events:none;z-index:40;animation:vuela 1.5s ease-out forwards}
+@keyframes vuela{to{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.4);opacity:0}}
+
+@media(max-width:640px){.celda.ancha.d{grid-column:auto}.grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(78px,1fr)}.puerta{padding:8px 9px}.adorno{width:26px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#nieve,.fugaz{display:none}}
+</style>
+</head>
+<body>
+<div id="cielo" aria-hidden="true"></div>
+<canvas id="nieve" aria-hidden="true"></canvas>
+
+<main>
+  <div class="guirnalda" id="guirnalda" aria-hidden="true"></div>
+  <header>
+    <svg class="adorno izq" viewBox="0 0 34 80" aria-hidden="true"><line x1="17" y1="0" x2="17" y2="40" stroke="currentColor" stroke-opacity=".5"/><rect x="13" y="38" width="8" height="6" rx="1" fill="#c9b37a"/><circle cx="17" cy="58" r="15" fill="var(--acc)"/><path d="M5 54q12 6 24 0" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none"/><circle cx="11" cy="52" r="3.5" fill="#fff" opacity=".7"/></svg>
+    <svg class="adorno der" viewBox="0 0 34 80" aria-hidden="true"><line x1="17" y1="0" x2="17" y2="30" stroke="currentColor" stroke-opacity=".5"/><rect x="13" y="28" width="8" height="6" rx="1" fill="#c9b37a"/><circle cx="17" cy="48" r="15" fill="var(--oro)"/><path d="M4 48h26" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="3 3"/><circle cx="11" cy="42" r="3.5" fill="#fff" opacity=".7"/></svg>
+    <p class="para" id="para"></p>
+    <h1>Diciembre contigo</h1>
+    <p class="sub" id="sub"></p>
+    <div class="chips"><span class="chip" id="faltan"></span><span class="chip" id="abiertas"></span></div>
+    <form class="aviso" id="aviso" novalidate>
+      <div class="aviso-txt"><strong>¿Te aviso cada noche, mi amor? 🔔</strong><span>Te mando un correíto a las 11:50 PM pa' que no se te pase ninguna puertita 🥰</span></div>
+      <div class="aviso-fila">
+        <label for="correo" class="oculto">Tu correo</label>
+        <input id="correo" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.com" required>
+        <button class="btn-aviso" id="btnAviso" type="submit">Avísame</button>
+      </div>
+      <p class="aviso-msg" id="avisoMsg" role="status"></p>
+    </form>
+  </header>
+  <section class="tablero" id="tablero" aria-label="Calendario de Adviento"><div class="grid" id="grid"></div></section>
+  <p class="pie" id="pie"></p>
+</main>
+
+<div id="velo" role="dialog" aria-modal="true" aria-labelledby="ctitulo"><article class="carta" id="carta"></article></div>
+<div id="bvelo" class="bvelo" role="dialog" aria-modal="true" aria-label="Tu boleto">
+  <div class="bcaja"><button class="cerrar bcerrar" id="bCerrar" aria-label="Cerrar">×</button>
+    <div id="bZona"></div>
+    <p class="bnota">Guárdalo y mándamelo pa' canjearlo 😘<small>o mantén presionada la imagen pa' guardarla</small></p>
+    <div class="bbtns"><button class="btn" id="bShare" type="button">📤 Mándamelo</button><button class="btn sec" id="bDown" type="button">📥 Descargar imagen</button></div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+/* ============================================================
+   EDITA AQUÍ ✍️  — todo lo personal está en este bloque
+   tipos: carta · razon · cupon · cancion · foto · trivia · reto · pista
+   - cancion: pon el link de Spotify/YouTube en "link" (que empiece con https://)
+   - foto: pon la ruta de la imagen en "foto" (ej. "fotos/dia6.jpg")
+   - trivia: "opciones" y el número de la correcta en "correcta" (empieza en 0)
+   ============================================================ */
+const CONFIG = {
+ id: "valerie",          // no lo cambies: conecta con los correos
+ nombre: "Valerie",
+ firma: "Gabhryl",
+ corazon: "💙",
+ sub: "25 puertitas llenas de amor pa' la niña más linda del mundo 💙 Una por día… ¡y sin trampa! 😏",
+ anio: 2026,
+ tema: {"bg": "#0a1633", "bg2": "#173170", "ink": "#f2f7ff", "soft": "#c3d4f2", "acc": "#7cc4ff", "oro": "#ffd77a", "tab1": "#1f4aa8", "tab2": "#0f2560", "d0": "#2f6fe0", "t0": "#ffffff", "d1": "#0f2d6b", "t1": "#cfe6ff", "d2": "#eaf4ff", "t2": "#16357a", "d3": "#7cc4ff", "t3": "#0a1633", "d5": "#163a7a", "t5": "#ffd77a", "in1": "#e6f3ff", "in2": "#7cc4ff", "inic": "#16357a", "cb": "#f5f9ff", "cink": "#0f1d3a", "cv": "#1d4fb8", "l1": "#7cc4ff", "l2": "#ffffff", "l3": "#ffd77a", "l4": "#ff6b8b"},
+ dias: [
+  {"d": 1, "tipo": "carta", "titulo": "Bienvenida a tu diciembre, princesa 👑", "texto": "Valerie, mi amor 💙\nSi pudiera, te regalaba el cielo entero con todas sus estrellitas ✨ pero como no cabe en una caja, te hice esto: 25 puertitas llenas de amor, una por cada día hasta Navidad 🎄\nProméteme que vas a venir todos los días. Yo te prometo que cada día te voy a querer más 🥹💙"},
+  {"d": 2, "tipo": "razon", "titulo": "Razón #1 por la que me tienes loquito 🥰", "texto": "Tus ojitos 👀💙\nCuando me miras se me olvida hasta cómo me llamo. Literal, me haces bug en el sistema 🤭💘"},
+  {"d": 3, "tipo": "cupon", "titulo": "Un vale de puro amor 🎟️💙", "texto": "Este vale es tuyo y de nadie más. No caduca, no se devuelve y viene con besitos incluidos 😘✨", "vale": "Una cita sorpresa planeada 100% por mí 🌹", "cta": "Toca aquí pa' descubrir tu cita 💙"},
+  {"d": 4, "tipo": "cancion", "titulo": "La canción que suena en mi corazón 🎶", "texto": "Cada vez que escucho esta canción, mi corazón hace pum pum pum 💓 y solo pienso en ti.\nPóntela, cierra los ojitos y piensa en mí 🥺💙", "tema": "Carita linda", "link": ""},
+  {"d": 5, "tipo": "trivia", "titulo": "Pregunta importantísima 🧐", "texto": "Contesta con el corazón 💙", "pregunta": "¿Quién es la novia más bella del mundo mundial? 🌍", "opciones": ["Una actriz de Hollywood 🎬", "Miss Universo 👸", "Valerie, obvio 💙"], "correcta": 2, "resp": "¡Correctoooo! 🎉 Ni Miss Universo te llega, mi reina 👑💙"},
+  {"d": 6, "tipo": "foto", "titulo": "Nosotros, mi cosa favorita 📸💙", "texto": "Mira qué bonitos nos vemos 🥹\nTú brillando como siempre ✨ y yo con cara de enamorado. Porque eso es lo que soy: un enamorado tuyo 💘", "foto": "fotos/dia6.jpg"},
+  {"d": 7, "tipo": "reto", "titulo": "Misión del día 💪💙", "texto": "Hoy tu misión es mandarme una selfie con tu mejor carita de amor 🤳😍\nY que sepas que la voy a poner de fondo de pantalla 📱💙"},
+  {"d": 8, "tipo": "razon", "titulo": "Razón #2 por la que te adoro 💙", "texto": "Porque eres mi lugar seguro 🏡💙\nCuando el mundo está loco, me acuerdo de ti y todo se pone en calma. Eres mi paz, mi vida 🕊️✨"},
+  {"d": 9, "tipo": "cupon", "titulo": "Vale súper especial 🎁", "texto": "Canjéalo un día que estés cansadita o estresada 🥺💙", "vale": "Un día entero de consentirte: masajito, comidita y mimos 💆‍♀️", "cta": "Toca aquí pa' descubrir tu sorpresa 💙"},
+  {"d": 10, "tipo": "carta", "titulo": "Una cartita porque sí 💌", "texto": "Hoy no es una fecha especial…\npero tú haces especial cualquier día 🥹💙\nGracias por existir, por quererme bonito y por aguantar mis locuras 🤪\nEres lo mejor que tengo ✨"},
+  {"d": 11, "tipo": "pista", "titulo": "Pista #1 de tu regalo 🕵️‍♀️🎁", "texto": "Tu regalo es algo que te va a hacer sonreír cada vez que lo veas 😊💙\n¿Ya tienes alguna idea? 👀"},
+  {"d": 12, "tipo": "cancion", "titulo": "Otra canción pa' mi reina 🎧👑", "texto": "Esta la escuché en la guagua y me puse a sonreír como un tonto pensando en ti 🙈💙\nDesde hoy es nuestra, ¿okay? 🎶", "tema": "Cabernet", "link": ""},
+  {"d": 13, "tipo": "reto", "titulo": "Reto romántico 💘", "texto": "Hoy te toca contarme tu recuerdo favorito de nosotros 🥹\nPor audio, por mensaje o en persona con un abrazo bien apretao 🤗💙"},
+  {"d": 14, "tipo": "trivia", "titulo": "Trivia del amor 💙", "texto": "Piensa bien tu respuesta 🤔", "pregunta": "¿Cuánto te amo? 📏", "opciones": ["Un chin 🤏", "Mucho 💪", "Hasta la luna y de vuelta 🌙 (y otra vez de ida)"], "correcta": 2, "resp": "¡Exacto! 🌙✨ Y si se me acaba el espacio, me invento otro universo pa' seguir amándote. Te amo 3 millones 💙"},
+  {"d": 15, "tipo": "cupon", "titulo": "Vale de abrazo infinito 🤗", "texto": "Canjeable en cualquier momento, sin aviso previo 💙", "vale": "Un abrazo bien apretao de esos que curan todo 🫂", "cta": "Toca aquí pa' descubrir tu regalito 💙"},
+  {"d": 16, "tipo": "foto", "titulo": "Otro recuerdito nuestro 📷✨", "texto": "Esta foto es de mis favoritas 😍\nCada vez que la veo pienso: ¡qué suerte tengo de tenerte! 🍀💙", "foto": "fotos/dia16.jpg"},
+  {"d": 17, "tipo": "razon", "titulo": "Razón #3 por la que te quiero tanto 💙", "texto": "Por tu corazón tan bonito 💖\nEres dulce y tierna con todo el mundo… y yo tengo el privilegio de que me quieras a mí 🥹✨"},
+  {"d": 18, "tipo": "pista", "titulo": "Pista #2 de tu regalo 🎁🔍", "texto": "Lo escogí pensando en algo que me dijiste un día sin darte cuenta 👂💙\nSí, yo me fijo en todo 😌"},
+  {"d": 19, "tipo": "cupon", "titulo": "El vale más poderoso del universo 🌌", "texto": "Úsalo con sabiduría, mi reina 👑💙", "vale": "Ganar cualquier discusión, aunque no tengas la razón 😂", "cta": "Toca aquí pa' descubrir tu superpoder 💙"},
+  {"d": 20, "tipo": "carta", "titulo": "Ya casi llega Navidad 🎄💙", "texto": "Faltan solo 5 diitas pa' Navidad 🥹\nY quiero que sepas que este año fue el más bonito de mi vida porque lo pasé contigo 💙✨\nGracias por cada risa, cada abrazo y cada 'te quiero' 💌"},
+  {"d": 21, "tipo": "cancion", "titulo": "Esta la bailamos juntitos 💃🕺", "texto": "Un típico de El Prodigio pa' que lo bailemos pegaditos la próxima vez que nos veamos 🪗🥰\nNo acepto un no por respuesta 😤💙", "tema": "", "link": ""},
+  {"d": 22, "tipo": "reto", "titulo": "Reto de enamorados 💑", "texto": "Hagamos una lista de 5 lugares a donde queremos ir juntos 🗺️✈️\nEl primero lo cumplimos el año que viene, palabra 🤞💙"},
+  {"d": 23, "tipo": "pista", "titulo": "La última pista 🎁✨", "texto": "Mañana por fin lo descubres 🥹\nSolo te digo que lo escogí con todo mi corazón 💙\nDuérmete temprano pa' que llegue más rápido 😴🎄"},
+  {"d": 24, "tipo": "carta", "titulo": "Feliz Nochebuena, mi amor 🎄💙", "texto": "Valerie, ¡llegó Nochebuena! 🥹💙\nGracias por ser mi regalo más bonito, no solo hoy, sino todos los días del año 🎁✨\nAhora sí… ¡ve a buscar tu regalo! 🎁🏃‍♀️💙\nY no te duermas tranquila, que mañana todavía queda una última puertita 👀🎄"},
+  {"d": 25, "tipo": "cupon", "titulo": "¡Feliz Navidad, mi vida! 🎄💙", "texto": "Llegamos a la última puertita 🥹 pero no al final de nosotros 💙\nTe amo hoy, mañana y todas las Navidades que vengan 🎄💫\nY pa' cerrar con broche de oro, te tengo un último boleto…", "vale": "Nuestra primera cita del año nuevo, todo planeado por mí ✨🥂", "cta": "Toca aquí pa' descubrir tu última sorpresa 💙", "nota": "La última sorpresita de diciembre 🎄💙"}
+ ]
+};
+/* ====================== fin de lo editable ====================== */
+const CFGS = [CONFIG];
+const API = "https://msgvzmymquifmyjyaozl.supabase.co/functions/v1/suscribir";
+const SIM = false;
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const root=document.documentElement;
+const ICON={
+ carta:'<path d="M3 6h18v12H3z M3 6l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+ razon:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor"/>',
+ cupon:'<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 7v10" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2"/>',
+ cancion:'<path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/>',
+ foto:'<rect x="3" y="6" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 6l2-3h4l2 3" fill="none" stroke="currentColor" stroke-width="2"/>',
+ trivia:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5V14" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/>',
+ reto:'<path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="currentColor"/>',
+ pista:'<circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14.5 14.5L21 21" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>',
+ copo:'<g stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9 4l3 2 3-2M9 20l3-2 3 2M3 10.5l3.4-.3 1-3M21 13.5l-3.4.3-1 3M3 13.5l3.4.3 1 3M21 10.5l-3.4-.3-1-3"/></g>'
+};
+const ETQ={carta:"Carta",razon:"Razón",cupon:"Cupón",cancion:"Canción",foto:"Recuerdo",trivia:"Trivia",reto:"Reto",pista:"Pista"};
+const CAND='<svg class="cand" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const COPO='<svg class="copo" viewBox="0 0 24 24" aria-hidden="true">'+ICON.copo+'</svg>';
+const MONO='<svg class="mono" viewBox="0 0 52 40" aria-hidden="true"><path d="M26 20C16 6 4 8 6 18s14 6 20 2zM26 20c10-14 22-12 20-2s-14 6-20 2z" fill="var(--oro)" stroke="rgba(0,0,0,.2)"/><path d="M24 22l-8 16 6-3 3 5 1-18zM28 22l8 16-6-3-3 5-1-18z" fill="var(--oro)" stroke="rgba(0,0,0,.2)"/><circle cx="26" cy="20" r="4.5" fill="var(--oro)" stroke="rgba(0,0,0,.25)"/></svg>';
+const RAMITA='<svg class="ramita" viewBox="0 0 70 34" aria-hidden="true"><path d="M4 10q16-8 30 4M10 6l4 8M18 4l3 9M26 6l1 9" stroke="#2e7d5b" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M34 14q14-10 32-6M42 10l-2 9M52 8l-1 9M60 8l1 8" stroke="#2e7d5b" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="32" cy="16" r="5" fill="#d23a4b"/><circle cx="38" cy="19" r="5" fill="#d23a4b"/><circle cx="30" cy="22" r="4.5" fill="#d23a4b"/></svg>';
+const svg=(t,extra)=>'<svg viewBox="0 0 24 24" aria-hidden="true"'+(extra||'')+'>'+ICON[t]+'</svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const quieto=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let C=CFGS[0];
+let hoy=new Date();
+const PRUEBA=location.hash==="#prueba";
+const disponible=d=>{if(PRUEBA)return true;const y=hoy.getFullYear();if(y!==C.anio)return y>C.anio;return hoy.getMonth()===11&&hoy.getDate()>=d};
+const esHoy=d=>hoy.getFullYear()===C.anio&&hoy.getMonth()===11&&hoy.getDate()===d;
+const KEY=()=>(SIM?"sim-":"")+"adviento-"+C.id;
+let vistos=[];
+const cargar=()=>{try{vistos=JSON.parse(localStorage.getItem(KEY())||"[]")}catch(e){vistos=[]}};
+const guardar=()=>{if(SIM)return;try{localStorage.setItem(KEY(),JSON.stringify(vistos))}catch(e){}};
+
+const ORDEN=[17,4,25,9,1,13,21,6,11,2,19,15,8,23,3,12,20,24,7,16,10,5,22,14,18];
+const FORMA={25:"grande",1:"ancha d",24:"ancha d"};
+const grid=$("grid");
+
+function contar(){
+  const nav=new Date(C.anio,11,25),dias=Math.ceil((nav-new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()))/864e5);
+  $("faltan").innerHTML=dias>0?"Faltan <b>"+dias+"</b> "+(dias===1?"día":"días")+" pa' Navidad":"<b>¡Feliz Navidad! 🎄</b>";
+  $("abiertas").innerHTML="<b>"+vistos.length+"</b> de 25 abiertas";
+}
+function pintar(){
+  grid.innerHTML=ORDEN.map((d,i)=>{
+    const it=C.dias.find(x=>x.d===d);if(!it)return"";
+    const ok=disponible(d),abierta=ok&&vistos.includes(d);
+    const cls=["celda",FORMA[d]||"",abierta?"abierta":ok?"lista":"cerrada",esHoy(d)&&!abierta?"hoy":""].join(" ");
+    return '<div class="'+cls+'"><div class="dentro">'+svg(it.tipo)+'</div>'+
+      '<button class="puerta c'+(i%6)+'" data-d="'+d+'" aria-label="Día '+d+(ok?"":" (cerrado)")+'">'+
+      (d===25?'<span class="lazo"></span>'+MONO:it.emoji?'<span class="emo">'+esc(it.emoji)+'</span>':(i%3===0?COPO:''))+(ok?'':CAND)+'<span class="n">'+d+'</span></button></div>';
+  }).join("");
+  contar();
+}
+
+// luces: guirnalda y bombillos del tablero
+function luces(){
+  const N=innerWidth<600?9:16,w=1000/N;let p="M0 6";
+  for(let i=0;i<N;i++)p+=" Q"+(w*i+w/2)+" 34 "+(w*(i+1))+" 6";
+  let h='<svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path d="'+p+'" fill="none" stroke="#2b3a2b" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
+  for(let i=0;i<N;i++)h+='<span class="foco" style="left:'+((w*i+w/2)/10)+'%;top:20px;--c:var(--l'+(i%4+1)+');animation-delay:'+(i%4*.4)+'s"></span>';
+  $("guirnalda").innerHTML=h;
+  const tb=$("tablero");tb.querySelectorAll(".bombillo").forEach(b=>b.remove());
+  const pos=[],nx=innerWidth<600?7:12,ny=innerWidth<600?10:7;
+  for(let i=0;i<nx;i++){pos.push([(i+.5)/nx*100,100])}
+  for(let i=0;i<ny;i++){pos.push([0,(i+.5)/ny*100]);pos.push([100,(i+.5)/ny*100])}
+  pos.forEach(([x,y],i)=>{const b=document.createElement("span");b.className="bombillo";b.style.cssText="left:"+x+"%;top:"+y+"%;--c:var(--l"+(i%4+1)+");animation-delay:"+(i%3*.4)+"s";tb.appendChild(b)});
+}
+// cielo: estrellas y estrellas fugaces
+(()=>{let h="";for(let i=0;i<46;i++)h+='<span class="est" style="left:'+(Math.random()*100)+'%;top:'+(Math.random()*70)+'%;animation-delay:'+(Math.random()*3)+'s;opacity:'+(.3+Math.random()*.7)+'"></span>';
+  for(let i=0;i<2;i++)h+='<span class="fugaz" style="left:'+(55+i*30)+'%;top:'+(6+i*14)+'%;animation-delay:'+(2+i*4.5)+'s"></span>';
+  $("cielo").innerHTML=h;
+  $("cielo").addEventListener("animationiteration",e=>{if(e.target.classList.contains("fugaz")){e.target.style.left=(40+Math.random()*55)+"%";e.target.style.top=(3+Math.random()*25)+"%"}});
+})();
+
+const toast=$("toast");let tt;
+function aviso(t){toast.textContent=t;toast.classList.add("ver");clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove("ver"),2600)}
+
+grid.addEventListener("click",e=>{
+  const b=e.target.closest(".puerta");if(!b)return;
+  const d=+b.dataset.d;
+  if(!disponible(d)){
+    b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");
+    const h=C.corazon,fr=["Paciencia, mi amor 🥺 Esta se abre el "+d+" de diciembre "+h,"¡Ey, sin trampa! 👀 Vuelve el "+d+" que te espero "+h,"Todavía no, "+C.nombre+"… pero ya casi 🥹 Día "+d+" "+h];
+    aviso(fr[d%3]);return;
+  }
+  const nueva=!vistos.includes(d);
+  if(nueva){vistos.push(d);guardar();const c=b.closest(".celda");c.classList.replace("lista","abierta");c.classList.remove("hoy");contar()}
+  setTimeout(()=>{abrir(d);const it=C.dias.find(x=>x.d===d);if(nueva||it.emoji){fiesta(e.clientX,e.clientY);if(it.emoji){setTimeout(()=>fiesta(innerWidth*.25,innerHeight*.3),250);setTimeout(()=>fiesta(innerWidth*.75,innerHeight*.3),500)}}},nueva?650:0);
+});
+
+const velo=$("velo"),carta=$("carta");let ultimo=null;
+function abrir(d){
+  const it=C.dias.find(x=>x.d===d);ultimo=document.activeElement;
+  let extra="";
+  if(it.tipo==="cupon")extra='<button class="tkt" id="tkt" type="button"><span class="tkt-l"><small>🎟️ Boleto de amor</small><strong>'+esc(it.cta||"Toca aquí pa' descubrir tu sorpresa")+'</strong></span><span class="tkt-r" aria-hidden="true">?</span></button>';
+  if(it.tipo==="cancion"&&it.tema)extra+='<p class="tema">🎶 '+esc(it.tema)+'</p>';
+  if(it.tipo==="cancion"&&it.link&&/^https:\/\//.test(it.link)){
+    const yt=it.link.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/);
+    extra+=(yt&&!SIM?'<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/'+yt[1]+'?rel=0" title="Nuestra canción" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>':'')+
+      '<a class="btn" href="'+esc(it.link)+'" target="_blank" rel="noopener">'+svg("cancion",' width="20" height="20"')+(yt?'Abrir en YouTube':'Escuchar ahora')+'</a>';
+  }
+  if(it.tipo!=="foto"&&it.tipo!=="cupon"&&it.foto)extra+='<div class="polaroid">'+'<img src="'+esc(it.foto)+'" alt="Foto">'+'</div>';
+  if(it.tipo==="foto")extra='<div class="polaroid">'+(it.foto?'<img src="'+esc(it.foto)+'" alt="Foto">':'<div class="vacia">Aquí va la foto 📸</div>')+'</div>';
+  if(it.tipo==="trivia")extra='<p style="font-weight:700;margin:0 0 8px">'+esc(it.pregunta)+'</p><div class="opciones">'+it.opciones.map((o,i)=>'<button class="btn" data-i="'+i+'">'+esc(o)+'</button>').join("")+'</div><p class="resp" id="resp" hidden></p>';
+  carta.innerHTML=RAMITA+'<button class="cerrar" aria-label="Cerrar">×</button><span class="etq">Día '+d+' · '+esc(it.etiqueta||ETQ[it.tipo])+'</span><h2 id="ctitulo">'+esc(it.titulo)+'</h2><p class="texto">'+esc(it.texto)+'</p>'+(extra?'<div class="extra">'+extra+'</div>':'')+'<p class="firma">— '+esc(C.firma)+'</p>';
+  velo.classList.add("ver");carta.querySelector(".cerrar").focus();
+  if(it.tipo==="cupon")$("tkt").addEventListener("click",()=>{velo.classList.remove("ver");abrirBoleto(it,d)});
+  if(it.tipo==="trivia")carta.querySelector(".opciones").addEventListener("click",ev=>{
+    const o=ev.target.closest(".btn");if(!o)return;const i=+o.dataset.i,r=$("resp");
+    if(i===it.correcta){o.classList.add("bien");r.textContent=it.resp;r.hidden=false;fiesta(innerWidth/2,innerHeight/2)}
+    else{o.classList.add("mal");r.textContent="Mmm… inténtalo otra vez 😏";r.hidden=false}
+  });
+}
+function cerrar(){velo.classList.remove("ver");bvelo.classList.remove("ver");if(ultimo)ultimo.focus()}
+
+// ===== Boleto de cine (imagen descargable) =====
+const bvelo=$("bvelo"),bZona=$("bZona");let bArchivo=null,bURL="";
+const css=k=>getComputedStyle(root).getPropertyValue("--"+k).trim();
+function envolver(g,txt,maxW){const out=[];for(const par of String(txt).split("\n")){let l="";for(const w of par.split(" ")){const p=l?l+" "+w:w;if(g.measureText(p).width>maxW&&l){out.push(l);l=w}else l=p}out.push(l)}return out}
+async function dibujarBoleto(it,d){
+  try{await document.fonts.ready}catch(e){}
+  const W=1080,H=1500,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+  let s=d*9301+7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  let gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,css("tab1"));gr.addColorStop(1,css("tab2"));g.fillStyle=gr;g.fillRect(0,0,W,H);
+  for(let i=0;i<70;i++){g.fillStyle="rgba(255,255,255,"+(.25+rnd()*.6)+")";g.beginPath();g.arc(rnd()*W,rnd()*H,1.5+rnd()*3.5,0,7);g.fill()}
+  const x=90,y=140,w=900,h=1230,r=40,cut=y+890,nr=44;
+  const forma=()=>{g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.arcTo(x+w,y,x+w,y+r,r);g.lineTo(x+w,cut-nr);g.arc(x+w,cut,nr,-Math.PI/2,Math.PI/2,true);g.lineTo(x+w,y+h-r);g.arcTo(x+w,y+h,x+w-r,y+h,r);g.lineTo(x+r,y+h);g.arcTo(x,y+h,x,y+h-r,r);g.lineTo(x,cut+nr);g.arc(x,cut,nr,Math.PI/2,-Math.PI/2,true);g.lineTo(x,y+r);g.arcTo(x,y,x+r,y,r);g.closePath()};
+  g.save();g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=50;g.shadowOffsetY=24;forma();g.fillStyle=css("cb");g.fill();g.restore();
+  g.save();forma();g.clip();
+  g.fillStyle=css("cv");g.fillRect(x,y,w,190);
+  g.fillStyle="rgba(255,255,255,.14)";for(let i=0;i<14;i++){g.beginPath();g.arc(x+30+i*66,y+190,12,0,7);g.fill()}
+  g.restore();
+  g.textAlign="center";g.textBaseline="middle";const cx=W/2;
+  g.fillStyle="#fff";g.font="700 60px Fraunces, Georgia, serif";g.fillText("🎟️ BOLETO DE AMOR",cx,y+80);
+  g.font="700 26px 'DM Sans', sans-serif";g.fillStyle="rgba(255,255,255,.85)";g.fillText("A D M I T E   2   ·   F U N C I Ó N   E S P E C I A L",cx,y+142);
+  g.fillStyle=css("cv");g.font="700 30px 'DM Sans', sans-serif";g.fillText("V A L E   P O R",cx,y+262);
+  const ZONA=420;let fs=76,lin,tl,tot;
+  for(;fs>=40;fs-=4){g.font="700 "+fs+"px Fraunces, Georgia, serif";lin=envolver(g,it.vale,780);g.font="600 42px Caveat, cursive";tl=envolver(g,it.nota||it.texto,800).slice(0,3);tot=lin.length*fs*1.15+24+tl.length*50;if(tot<=ZONA)break}
+  let yy=y+300+(ZONA-tot)/2+fs*.58;g.fillStyle=css("cink");g.font="700 "+fs+"px Fraunces, Georgia, serif";
+  for(const l of lin){g.fillText(l,cx,yy);yy+=fs*1.15}
+  yy+=24-fs*.58+25;g.font="600 42px Caveat, cursive";g.fillStyle=css("cv");
+  for(const l of tl){g.fillText(l,cx,yy);yy+=50}
+  const iy=y+760,col=[["PARA",C.nombre],["DE",C.firma],["VENCE","Nunca ✨"]];
+  col.forEach(([k,v],i)=>{const px=x+150+i*300;g.fillStyle="rgba(0,0,0,.45)";g.font="700 24px 'DM Sans', sans-serif";g.fillText(k,px,iy);g.fillStyle=css("cink");g.font="700 40px Fraunces, Georgia, serif";g.fillText(v,px,iy+52)});
+  g.save();g.setLineDash([18,14]);g.lineWidth=4;g.strokeStyle="rgba(0,0,0,.22)";g.beginPath();g.moveTo(x+nr+14,cut);g.lineTo(x+w-nr-14,cut);g.stroke();g.restore();
+  g.fillStyle="rgba(0,0,0,.55)";g.font="700 26px 'DM Sans', sans-serif";g.textAlign="left";g.fillText("N.º "+String(d).padStart(4,"0")+"-"+C.id.slice(0,3).toUpperCase(),x+70,cut+70);
+  g.textAlign="right";g.fillText("SIN FECHA DE VENCIMIENTO",x+w-70,cut+70);g.textAlign="center";
+  let bx=x+80;g.fillStyle=css("cink");while(bx<x+w-80){const bw=3+Math.floor(rnd()*4)*3;g.fillRect(bx,cut+115,bw,110);bx+=bw+4+Math.floor(rnd()*3)*3}
+  g.fillStyle=css("cv");g.font="600 40px Caveat, cursive";g.fillText("Mándame esta foto pa' canjearlo 😘",cx,cut+282);
+  g.fillStyle="#fff";g.font="700 38px Fraunces, Georgia, serif";g.fillText("Diciembre contigo 🎄 "+C.corazon,cx,H-62);
+  return c;
+}
+async function abrirBoleto(it,d){
+  bvelo.classList.add("ver");bZona.innerHTML='<div class="bcarga">Imprimiendo tu boleto… 🎟️</div>';$("bShare").textContent="📤 Mándamelo";
+  const c=await dibujarBoleto(it,d);
+  const img=new Image();img.alt="Boleto: vale por "+it.vale;img.src=c.toDataURL("image/png");bZona.innerHTML="";bZona.appendChild(img);
+  bArchivo=null;if(bURL)URL.revokeObjectURL(bURL);bURL="";
+  c.toBlob(b=>{if(!b)return;bArchivo=new File([b],"boleto-dia-"+d+".png",{type:"image/png"});bURL=URL.createObjectURL(b)},"image/png");
+  $("bCerrar").focus();fiesta(innerWidth/2,innerHeight/3);
+}
+function descargar(){
+  if(SIM){aviso("En la simulación no se descarga, pero en su teléfono sí 😉");return}
+  if(!bURL){aviso("Un segundito… 🎟️");return}
+  const a=document.createElement("a");a.href=bURL;a.download=bArchivo?bArchivo.name:"boleto.png";document.body.appendChild(a);a.click();a.remove();
+}
+$("bDown").addEventListener("click",descargar);
+$("bShare").addEventListener("click",async()=>{
+  if(SIM){aviso("En su teléfono esto abre WhatsApp y lo demás pa' mandártelo 😉");return}
+  try{if(bArchivo&&navigator.canShare&&navigator.canShare({files:[bArchivo]})){await navigator.share({files:[bArchivo],title:"Mi boleto 🎟️",text:"¡Quiero canjear mi vale! 🎟️"+C.corazon});return}}catch(e){if(e&&e.name==="AbortError")return}
+  descargar();
+});
+bvelo.addEventListener("click",e=>{if(e.target===bvelo||e.target.closest("#bCerrar"))cerrar()});
+velo.addEventListener("click",e=>{if(e.target===velo||e.target.closest(".cerrar"))cerrar()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&(velo.classList.contains("ver")||bvelo.classList.contains("ver")))cerrar()});
+
+// explosión navideña: corazones, estrellas y copos
+function fiesta(x,y){
+  if(quieto)return;
+  const formas=["razon","reto","copo"],col=["var(--acc)","var(--oro)","#ffffff"];
+  for(let i=0;i<22;i++){
+    const s=document.createElement("span");s.className="cor";const f=i%3;
+    s.style.color=col[(i+1)%3];
+    s.innerHTML='<svg width="'+(12+Math.random()*16)+'" viewBox="0 0 24 24">'+ICON[formas[f]]+'</svg>';
+    s.style.left=x+"px";s.style.top=y+"px";
+    const a=Math.random()*Math.PI*2,r=80+Math.random()*160;
+    s.style.setProperty("--x",Math.cos(a)*r+"px");s.style.setProperty("--y",Math.sin(a)*r-70+"px");s.style.setProperty("--r",(Math.random()*180-90)+"deg");
+    document.body.appendChild(s);setTimeout(()=>s.remove(),1600);
+  }
+}
+
+// nieve
+const cv=$("nieve"),cx=cv.getContext("2d");let copos=[];
+function tam(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  copos=Array.from({length:Math.round(innerWidth/8)},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.8+Math.random()*2.6,v:.3+Math.random()*1,o:Math.random()*6}))}
+let ancho=innerWidth;
+const ro=new ResizeObserver(()=>{tam();if(Math.abs(innerWidth-ancho)>40||!$("guirnalda").firstChild){ancho=innerWidth;luces()}});ro.observe(document.body);tam();
+function nevar(t){cx.clearRect(0,0,innerWidth,innerHeight);cx.fillStyle="rgba(255,255,255,.85)";
+  for(const c of copos){c.y+=c.v;c.x+=Math.sin(t/1400+c.o)*.4;if(c.y>innerHeight+4){c.y=-4;c.x=Math.random()*innerWidth}
+    cx.beginPath();cx.arc(c.x,c.y,c.r,0,7);cx.fill()}
+  requestAnimationFrame(nevar)}
+if(!quieto)requestAnimationFrame(nevar);
+
+// formulario de avisos
+const form=$("aviso"),inp=$("correo"),btn=$("btnAviso"),msg=$("avisoMsg");
+function estadoAviso(){form.classList.remove("listo");msg.textContent="";
+  try{if(!SIM&&localStorage.getItem("adviento-suscrita-"+C.id)){form.classList.add("listo");msg.textContent="Avisos activados 💌 Nos vemos a las 11:50 "+C.corazon}}catch(e){}}
+form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const email=inp.value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){msg.textContent="Ese correo no se ve bien, revísalo 👀";inp.focus();return}
+  btn.disabled=true;btn.textContent="Enviando…";msg.textContent="";
+  try{
+    let j={};
+    if(SIM){await new Promise(r=>setTimeout(r,700));if(window.verBienvenida)verBienvenida()}
+    else{
+      const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,cal:C.id})});
+      j=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(j.error||"error");
+      try{localStorage.setItem("adviento-suscrita-"+C.id,"1")}catch(e){}
+    }
+    form.classList.add("listo");msg.textContent=j.ya?"Ya estabas apuntada, "+C.nombre+" 💌":"¡Listo, mi amor! Revisa tu correo 💌"+C.corazon;
+    fiesta(innerWidth/2,form.getBoundingClientRect().top+40);
+  }catch(err){
+    msg.textContent=err.message&&err.message!=="error"&&err.message!=="Failed to fetch"?err.message:"No se pudo ahora mismo. Inténtalo otra vez en un ratico.";
+  }finally{btn.disabled=false;btn.textContent="Avísame"}
+});
+
+function aplicar(cfg){
+  C=cfg;for(const k in C.tema)root.style.setProperty("--"+k,C.tema[k]);
+  document.title=SIM?"Simulación · Diciembre contigo":"Diciembre contigo · "+C.nombre;
+  $("para").textContent="Para "+C.nombre+" "+C.corazon;$("sub").textContent=C.sub;
+  $("pie").textContent="Hecho con cariño por "+C.firma+" · diciembre "+C.anio;
+  cargar();pintar();luces();estadoAviso();
+}
+aplicar(C);
+if(PRUEBA)aviso("Modo prueba: todas las puertas abiertas");
+
+}
+</script>
+</body>
+</html>

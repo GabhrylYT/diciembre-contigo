@@ -1,0 +1,8 @@
+project_id = "diciembre-contigo"
+
+# Las dos funciones las llama gente sin sesión (el formulario y pg_cron)
+[functions.suscribir]
+verify_jwt = false
+
+[functions.recordatorio]
+verify_jwt = false
