@@ -1,5 +1,5 @@
 type Tema = { bg: string; card: string; borde: string; acc: string; num: string; pillBg: string; pillTx: string; btn: string; btnTx: string; suave: string; pie: string };
-type Cal = { nombre: string; firma: string; corazon: string; pagina: string; gmail: string; tema: Tema; cambios?: Record<number, string>; especiales?: Record<number, { asunto: string; frase: string }> };
+type Cal = { nombre: string; firma: string; corazon: string; pagina: string; gmail: string; credito?: boolean; tema: Tema; cambios?: Record<number, string>; especiales?: Record<number, { asunto: string; frase: string }> };
 
 // Cada calendario: quién lo firma, su página, su color y de qué Gmail sale.
 // gmail = prefijo de los secretos: <PREFIJO>_USER y <PREFIJO>_APP_PASSWORD.
@@ -7,13 +7,13 @@ type Cal = { nombre: string; firma: string; corazon: string; pagina: string; gma
 export const CALS: Record<string, Cal> = {
   valerie: {
     nombre: "Valerie", firma: "Gabhryl", corazon: "💙", gmail: "GMAIL",
-    pagina: "https://gabhrylyt.github.io/diciembre-contigo/valerie/",
+    pagina: "https://valerie-contigo.netlify.app/",
     tema: { bg: "#0a1633", card: "#16357a", borde: "#7cc4ff", acc: "#9fd4ff", num: "#ffffff", pillBg: "#eaf4ff", pillTx: "#16357a", btn: "#7cc4ff", btnTx: "#0a1633", suave: "#c3d4f2", pie: "#8aa3cc" },
   },
   breanyelys: {
-    nombre: "Breanyelys", firma: "Fraylin", corazon: "💜", gmail: "GMAIL_FRAYLIN", cambios: { 12: "razon" },
+    nombre: "Breanyelys", firma: "Fraylin", corazon: "💜", gmail: "GMAIL_FRAYLIN", credito: false, cambios: { 12: "razon" },
     especiales: { 16: { asunto: "🎂 ¡Feliz cumpleaños, mi amor! Tu puertita 16 es especial 💜", frase: "Hoy es tu cumple 🥳 y tu puertita de hoy es la más especial del mes. Ábrela ya 🎂🎈" } },
-    pagina: "https://gabhrylyt.github.io/diciembre-contigo/breanyelys/",
+    pagina: "https://para-breanyelys.netlify.app/",
     tema: { bg: "#170b26", card: "#5b2386", borde: "#d9a6ff", acc: "#f0c3ff", num: "#ffffff", pillBg: "#f6ecff", pillTx: "#5b2386", btn: "#d9a6ff", btnTx: "#170b26", suave: "#dccbef", pie: "#a98fc4" },
   },
 };
@@ -45,7 +45,7 @@ function marco(c: Cal, contenido: string, preheader: string) {
 </td></tr>
 <tr><td align="center" style="color:${t.suave};font:14px/1 Georgia,serif;letter-spacing:8px;padding:6px 0 14px;">❄ ✦ 🎄 ✦ ❄</td></tr>
 ${contenido}
-<tr><td align="center" style="color:${t.pie};font:13px/1.5 Arial,sans-serif;padding-top:20px;">Hecho con cariño por ${c.firma} · Diciembre contigo</td></tr>
+<tr><td align="center" style="color:${t.pie};font:13px/1.5 Arial,sans-serif;padding-top:20px;">${c.credito === false ? "Diciembre contigo" : `Hecho con cariño por ${c.firma} · Diciembre contigo`}</td></tr>
 </table></td></tr></table></body></html>`;
 }
 

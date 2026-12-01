@@ -27,8 +27,8 @@ TEMAS = {
 from textos import VALERIE, BREANYELYS, SUB
 
 CFGS = [
- {"id":"valerie","nombre":"Valerie","firma":"Gabhryl","anio":2026,"corazon":"💙","sub":SUB["valerie"],"tema":TEMAS["azul"],"dias":VALERIE},
- {"id":"breanyelys","nombre":"Breanyelys","firma":"Fraylin","anio":2026,"corazon":"💜","sub":SUB["breanyelys"],"tema":TEMAS["morado"],"dias":BREANYELYS},
+ {"id":"valerie","nombre":"Valerie","firma":"Gabhryl","credito":True,"anio":2026,"corazon":"💙","sub":SUB["valerie"],"tema":TEMAS["azul"],"dias":VALERIE},
+ {"id":"breanyelys","nombre":"Breanyelys","firma":"Fraylin","credito":False,"anio":2026,"corazon":"💜","sub":SUB["breanyelys"],"tema":TEMAS["morado"],"dias":BREANYELYS},
 ]
 
 def js(o): return json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
@@ -46,6 +46,7 @@ const CONFIG = {{
  id: {js(c["id"])},          // no lo cambies: conecta con los correos
  nombre: {js(c["nombre"])},
  firma: {js(c["firma"])},
+ credito: {js(c["credito"])},   // false = el pie no dice quién lo hizo
  corazon: {js(c["corazon"])},
  sub: {js(c["sub"])},
  anio: {c["anio"]},

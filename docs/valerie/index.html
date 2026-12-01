@@ -192,6 +192,7 @@ const CONFIG = {
  id: "valerie",          // no lo cambies: conecta con los correos
  nombre: "Valerie",
  firma: "Gabhryl",
+ credito: true,   // false = el pie no dice quién lo hizo
  corazon: "💙",
  sub: "25 puertitas llenas de amor pa' la niña más linda del mundo 💙 Una por día… ¡y sin trampa! 😏",
  anio: 2026,
@@ -461,7 +462,7 @@ function aplicar(cfg){
   C=cfg;for(const k in C.tema)root.style.setProperty("--"+k,C.tema[k]);
   document.title=SIM?"Simulación · Diciembre contigo":"Diciembre contigo · "+C.nombre;
   $("para").textContent="Para "+C.nombre+" "+C.corazon;$("sub").textContent=C.sub;
-  $("pie").textContent="Hecho con cariño por "+C.firma+" · diciembre "+C.anio;
+  $("pie").textContent=(C.credito===false?"":"Hecho con cariño por "+C.firma+" · ")+"diciembre "+C.anio;
   cargar();pintar();luces();estadoAviso();
 }
 aplicar(C);
