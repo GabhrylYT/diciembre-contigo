@@ -1,3 +1,4 @@
+import os
 import json, subprocess, pathlib, re
 
 B = pathlib.Path(__file__).resolve().parent
@@ -77,7 +78,8 @@ src = "\n".join(l for l in src.splitlines() if "denomailer" not in l)
 src = src[:src.index("export async function enviar")]
 src += "\nconst out:any={};for(const id in CALS){const c=CALS[id];out[id]={bienvenida:correoBienvenida(c),dias:{}};for(let d=1;d<=25;d++)out[id].dias[d]=correoDelDia(c,d)}\nconsole.log(JSON.stringify(out));\n"
 (B / ".correo_sim.ts").write_text(src)
-subprocess.run(["npx","-y","esbuild",str(B/".correo_sim.ts"),"--format=esm","--outfile="+str(B/".correo_sim.mjs"),"--log-level=warning"],check=True)
+NPX = "npx.cmd" if os.name == "nt" else "npx"
+subprocess.run([NPX,"-y","esbuild",str(B/".correo_sim.ts"),"--format=esm","--outfile="+str(B/".correo_sim.mjs"),"--log-level=warning"],check=True)
 CORREOS = json.loads(subprocess.run(["node",str(B/".correo_sim.mjs")],capture_output=True,text=True,check=True).stdout)
 
 SIMCSS = """
