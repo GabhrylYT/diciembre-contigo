@@ -94,7 +94,13 @@ with sync_playwright() as p:
                 check(not pg.locator("#bvelo.ver").count(), f"{cal} día {d}: el boleto no cierra")
                 continue
             if it["tipo"] == "cancion" and d == 4:
-                check(pg.locator(".yt iframe").count() == 1, f"{cal}: el día 4 no muestra el video de YouTube")
+                check(pg.locator(".disco .vinilo").count() == 1, f"{cal}: el día 4 no muestra el tocadiscos")
+                check(pg.locator(".disco .brazo").count() == 1, f"{cal}: al tocadiscos le falta el brazo")
+                check(pg.locator(".disco .play").count() == 1, f"{cal}: el tocadiscos no tiene botón de play")
+                vid = it["link"].split("v=")[-1]
+                sello = pg.get_attribute(".disco .sello img", "src") or ""
+                check(vid in sello, f"{cal}: el sello del vinilo no es de esa canción")
+                check(pg.locator(".disco .yt").count() == 1, f"{cal}: falta el reproductor de YouTube")
             if it["tipo"] == "foto":
                 check(pg.locator(".polaroid").count() == 1, f"{cal} día {d}: sin marco de foto")
             check(pg.inner_text(".firma").endswith("Gabhryl" if cal == "valerie" else "Fraylin"), f"{cal} día {d}: firma mal")

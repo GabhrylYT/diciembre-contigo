@@ -114,6 +114,28 @@ h1{font:700 clamp(36px,7vw,58px)/1.02 Fraunces,Georgia,serif;margin:0;text-wrap:
 .yt{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;margin-bottom:10px;background:#000}.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .polaroid{background:#fff;padding:10px 10px 34px;box-shadow:0 8px 20px rgba(0,0,0,.18);transform:rotate(-2deg);width:fit-content;max-width:min(340px,100%);margin:6px auto 0}
 .polaroid img{display:block;max-width:100%;max-height:52vh;width:auto;height:auto}
+.disco{margin:2px 0 12px}
+.plato{position:relative;width:min(230px,60vw);aspect-ratio:1;margin:0 auto}
+.vinilo{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,#1b1b1b 0 1.5px,#0b0b0b 1.5px 3.5px);box-shadow:0 14px 28px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.07);animation:girar 2.6s linear infinite;animation-play-state:paused}
+.disco.sonando .vinilo{animation-play-state:running}
+@keyframes girar{to{transform:rotate(360deg)}}
+.vinilo .sello{position:absolute;inset:31%;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.16)}
+.vinilo .sello img{width:100%;height:100%;object-fit:cover;display:block}
+.vinilo .eje{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--cb);box-shadow:0 0 0 1px rgba(0,0,0,.45);z-index:2}
+.plato .reflejo{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.20) 0 10%,transparent 24% 76%,rgba(255,255,255,.10) 90% 100%)}
+.brazo{position:absolute;right:-1%;top:1%;width:16px;height:58%;transform-origin:50% 8px;transform:rotate(34deg);transition:transform .7s cubic-bezier(.4,1.3,.5,1);pointer-events:none}
+.disco.sonando .brazo{transform:rotate(9deg)}
+.brazo i{position:absolute;left:6px;top:8px;bottom:11px;width:4px;border-radius:2px;background:linear-gradient(180deg,#dcdcdc,#949494)}
+.brazo .pivote{position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:#c4c4c4;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+.brazo .capsula{position:absolute;left:2px;bottom:0;width:12px;height:15px;border-radius:3px;background:#5d5d5d}
+.ctrl{display:flex;align-items:center;gap:10px;margin:14px 0 10px}
+.ctrl .play{-webkit-appearance:none;appearance:none;border:0;font:inherit;cursor:pointer;flex:0 0 auto;width:46px;height:46px;border-radius:50%;background:var(--cv);color:#fff;font-size:17px;line-height:1;display:grid;place-items:center}
+.ctrl .play:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+.ctrl .barra{flex:1;height:7px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden}
+.ctrl .barra i{display:block;height:100%;width:0;border-radius:99px;background:var(--cv);transition:width .3s linear}
+.ctrl .t{font:600 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;opacity:.65;flex:0 0 auto}
+.disco .yt{aspect-ratio:16/9;max-width:290px;margin:0 auto 10px}
+@media(prefers-reduced-motion:reduce){.vinilo{animation:none}.brazo{transition:none}}
 .tema{display:inline-block;margin:0 0 10px;background:rgba(0,0,0,.06);border-radius:99px;padding:6px 14px;font-weight:700;font-size:15px}
 .polaroid .vacia{width:300px;max-width:100%;aspect-ratio:4/3;display:grid;place-items:center;background:linear-gradient(135deg,var(--in1),var(--in2));color:var(--inic);font:700 22px Caveat,cursive;text-align:center;padding:12px}
 /* Boleto tapado dentro de la carta */
@@ -274,15 +296,57 @@ grid.addEventListener("click",e=>{
   setTimeout(()=>{abrir(d);const it=C.dias.find(x=>x.d===d);if(nueva||it.emoji){fiesta(e.clientX,e.clientY);if(it.emoji){setTimeout(()=>fiesta(innerWidth*.25,innerHeight*.3),250);setTimeout(()=>fiesta(innerWidth*.75,innerHeight*.3),500)}}},nueva?650:0);
 });
 
+/* ---------- tocadiscos: el vinilo gira mientras suena la canción ---------- */
+let REPRO=null,REPROT=null;
+function mmss(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function ytListo(cb){
+  if(window.YT&&window.YT.Player)return cb();
+  if(!window.__ytPidiendo){window.__ytPidiendo=1;const t=document.createElement("script");t.src="https://www.youtube.com/iframe_api";document.head.appendChild(t)}
+  const antes=window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady=function(){if(antes)antes();cb()};
+}
+function pararDisco(){
+  if(REPROT){clearInterval(REPROT);REPROT=null}
+  if(REPRO){try{REPRO.destroy()}catch(e){}REPRO=null}
+}
+function montarDisco(id){
+  const disco=$("disco"),play=$("play"),barra=$("barra"),tiempo=$("tiempo");
+  if(!disco)return;
+  play.addEventListener("click",()=>{
+    if(!REPRO)return;
+    if(REPRO.getPlayerState()===1)REPRO.pauseVideo();else REPRO.playVideo();
+  });
+  ytListo(()=>{
+    if(!document.body.contains(disco))return;
+    REPRO=new YT.Player("ytbox",{videoId:id,
+      playerVars:{rel:0,playsinline:1,modestbranding:1,autoplay:1},
+      events:{
+        onReady:ev=>{try{ev.target.playVideo()}catch(e){}},
+        onStateChange:ev=>{
+          const sonando=ev.data===1;
+          disco.classList.toggle("sonando",sonando);
+          play.textContent=sonando?"❚❚":"▶";
+          play.setAttribute("aria-label",sonando?"Pausar la canción":"Poner la canción");
+        }
+      }});
+    REPROT=setInterval(()=>{
+      if(!REPRO||!REPRO.getDuration)return;
+      const dur=REPRO.getDuration()||0,t=REPRO.getCurrentTime()||0;
+      barra.style.width=(dur?t/dur*100:0)+"%";
+      tiempo.textContent=mmss(t);
+    },500);
+  });
+}
 const velo=$("velo"),carta=$("carta");let ultimo=null;
 function abrir(d){
+  pararDisco();
   const it=C.dias.find(x=>x.d===d);ultimo=document.activeElement;
   let extra="";
   if(it.tipo==="cupon")extra='<button class="tkt" id="tkt" type="button"><span class="tkt-l"><small>🎟️ Boleto de amor</small><strong>'+esc(it.cta||"Toca aquí pa' descubrir tu sorpresa")+'</strong></span><span class="tkt-r" aria-hidden="true">?</span></button>';
   if(it.tipo==="cancion"&&it.tema)extra+='<p class="tema">🎶 '+esc(it.tema)+'</p>';
   if(it.tipo==="cancion"&&it.link&&/^https:\/\//.test(it.link)){
     const yt=it.link.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/);
-    extra+=(yt&&!SIM?'<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/'+yt[1]+'?rel=0" title="Nuestra canción" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>':'')+
+    extra+=(yt?'<div class="disco" id="disco"><div class="plato"><div class="vinilo"><span class="sello"><img src="https://i.ytimg.com/vi/'+yt[1]+'/hqdefault.jpg" alt=""></span><span class="eje"></span></div><span class="reflejo"></span><span class="brazo"><span class="pivote"></span><i></i><span class="capsula"></span></span></div><div class="ctrl"><button class="play" id="play" type="button" aria-label="Poner la canción">▶</button><span class="barra"><i id="barra"></i></span><span class="t" id="tiempo">0:00</span></div><div class="yt"><div id="ytbox"></div></div></div>':'')+
       '<a class="btn" href="'+esc(it.link)+'" target="_blank" rel="noopener">'+svg("cancion",' width="20" height="20"')+(yt?'Abrir en YouTube':'Escuchar ahora')+'</a>';
   }
   if(it.tipo!=="foto"&&it.tipo!=="cupon"&&it.foto)extra+='<div class="polaroid">'+'<img src="'+esc(it.foto)+'" alt="Foto">'+'</div>';
@@ -290,6 +354,7 @@ function abrir(d){
   if(it.tipo==="trivia")extra='<p style="font-weight:700;margin:0 0 8px">'+esc(it.pregunta)+'</p><div class="opciones">'+it.opciones.map((o,i)=>'<button class="btn" data-i="'+i+'">'+esc(o)+'</button>').join("")+'</div><p class="resp" id="resp" hidden></p>';
   carta.innerHTML=RAMITA+'<button class="cerrar" aria-label="Cerrar">×</button><span class="etq">Día '+d+' · '+esc(it.etiqueta||ETQ[it.tipo])+'</span><h2 id="ctitulo">'+esc(it.titulo)+'</h2><p class="texto">'+esc(it.texto)+'</p>'+(extra?'<div class="extra">'+extra+'</div>':'')+'<p class="firma">— '+esc(C.firma)+'</p>';
   velo.classList.add("ver");carta.querySelector(".cerrar").focus();
+  if(it.tipo==="cancion"&&it.link){const _yt=it.link.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/);if(_yt)montarDisco(_yt[1]);}
   if(it.tipo==="cupon")$("tkt").addEventListener("click",()=>{velo.classList.remove("ver");abrirBoleto(it,d)});
   if(it.tipo==="trivia")carta.querySelector(".opciones").addEventListener("click",ev=>{
     const o=ev.target.closest(".btn");if(!o)return;const i=+o.dataset.i,r=$("resp");
@@ -297,7 +362,7 @@ function abrir(d){
     else{o.classList.add("mal");r.textContent="Mmm… inténtalo otra vez 😏";r.hidden=false}
   });
 }
-function cerrar(){velo.classList.remove("ver");bvelo.classList.remove("ver");if(ultimo)ultimo.focus()}
+function cerrar(){pararDisco();velo.classList.remove("ver");bvelo.classList.remove("ver");if(ultimo)ultimo.focus()}
 
 // ===== Boleto de cine (imagen descargable) =====
 const bvelo=$("bvelo"),bZona=$("bZona");let bArchivo=null,bURL="";

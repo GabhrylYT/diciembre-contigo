@@ -112,7 +112,7 @@ SIMCSS = """
 SIMUI = """<div class="sim" role="region" aria-label="Controles de simulación">
   <div class="sim-in">
     <span class="sim-tag">Simulación</span>
-    <div class="quien" id="quien"><button data-i="0" aria-pressed="true">Valerie</button><button data-i="1" aria-pressed="false">Breanyelys</button></div>
+    <div class="quien" id="quien">__QUIEN__</div>
     <strong id="simLab"></strong>
     <div class="sim-ctl"><button class="sim-b" id="simPrev" aria-label="Día anterior">‹</button>
     <input type="range" id="simDia" min="0" max="25" value="10" aria-label="Fecha simulada">
@@ -160,9 +160,8 @@ $("quien").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
   for(const x of $("quien").children)x.setAttribute("aria-pressed",x===b);
   aplicar(CFGS[+b.dataset.i]);simular(simD)});
 simular(10);
-""" % js(CORREOS)
+""" % "__CORREOS__"
 
-sim = tpl.replace("__TITULO__","Simulación · Diciembre contigo").replace("__SIMCSS__",SIMCSS).replace("__SIMUI__",SIMUI).replace("__SIMCORREO__",SIMCORREO).replace("__SIMJS__",SIMJS)
 import copy, base64
 def con_fotos(cfgs):
     # en la simulación las fotos van dentro de la página (el visor no carga archivos sueltos)
@@ -173,7 +172,32 @@ def con_fotos(cfgs):
             if f and f.is_file():
                 d["foto"] = "data:image/jpeg;base64," + base64.b64encode(f.read_bytes()).decode()
     return out
-sim = sim.replace("__CONFIG__", "const CFGS = " + js(con_fotos(CFGS)) + ";\nconst API = '';\nconst SIM = true;")
-SIMDIR.mkdir(exist_ok=True)
-(SIMDIR / "index.html").write_text(sim)
-print("ok", [len((OUT/c['id']/'index.html').read_text()) for c in CFGS], len(sim))
+
+def hacer_sim(cfgs, titulo):
+    quien = "".join(
+        '<button data-i="%d" aria-pressed="%s">%s</button>' % (n, "true" if n == 0 else "false", c["nombre"])
+        for n, c in enumerate(cfgs))
+    h = (tpl.replace("__TITULO__", titulo)
+            .replace("__SIMCSS__", SIMCSS)
+            .replace("__SIMUI__", SIMUI.replace("__QUIEN__", quien))
+            .replace("__SIMCORREO__", SIMCORREO)
+            .replace("__SIMJS__", SIMJS.replace("__CORREOS__",
+                 js({c["id"]: CORREOS[c["id"]] for c in cfgs}))))
+    return h.replace("__CONFIG__", "const CFGS = " + js(con_fotos(cfgs)) + ";\nconst API = '';\nconst SIM = true;")
+
+# las simulaciones son privadas: fuera de los buscadores
+ROBOTS = "User-agent: *\nDisallow: /\n"
+CABECERAS = "/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n"
+
+def guardar_sim(carpeta, cfgs, titulo):
+    carpeta.mkdir(parents=True, exist_ok=True)
+    (carpeta / "index.html").write_text(hacer_sim(cfgs, titulo))
+    (carpeta / "robots.txt").write_text(ROBOTS)
+    (carpeta / "_headers").write_text(CABECERAS)
+
+guardar_sim(SIMDIR, CFGS, "Simulación · Diciembre contigo")          # la completa, con los dos
+for c in CFGS:                                                        # una por calendario
+    guardar_sim(SIMDIR / c["id"], [c], "Simulación · " + c["nombre"])
+
+print("ok", [len((OUT/c['id']/'index.html').read_text()) for c in CFGS],
+      [len((SIMDIR/c['id']/'index.html').read_text()) for c in CFGS])
