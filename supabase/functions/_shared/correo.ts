@@ -1,5 +1,3 @@
-import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
-
 type Tema = { bg: string; card: string; borde: string; acc: string; num: string; pillBg: string; pillTx: string; btn: string; btnTx: string; suave: string; pie: string };
 type Cal = { nombre: string; firma: string; corazon: string; pagina: string; gmail: string; tema: Tema; cambios?: Record<number, string>; especiales?: Record<number, { asunto: string; frase: string }> };
 
@@ -56,6 +54,18 @@ const boton = (c: Cal, txt: string) => `<table role="presentation" cellpadding="
       <a href="${c.pagina}" style="display:inline-block;padding:16px 30px;color:${c.tema.btnTx};font:bold 17px/1 Arial,sans-serif;text-decoration:none;">${txt}</a>
     </td></tr></table>`;
 
+// ---------- utilidades de correo (MIME a mano: denomailer armaba mal las cabeceras) ----------
+const ENC = new TextEncoder();
+const DEC = new TextDecoder();
+function b64(txt: string) {
+  const bytes = ENC.encode(txt);
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+const trozos = (txt: string) => (b64(txt).match(/.{1,76}/g) ?? [""]).join("\r\n");
+const cabecera = (txt: string) => /^[ -~]*$/.test(txt) ? txt : `=?UTF-8?B?${b64(txt)}?=`;
+
 export function correoDelDia(c: Cal, dia: number) {
   const esp = c.especiales?.[dia], a = esp ? { tag: "Tu cumpleaños 🎂", frase: esp.frase } : tipoDelDia(c, dia), t = c.tema, nochebuena = dia === 24, navidad = dia === 25;
   const html = marco(c, `
@@ -92,10 +102,68 @@ export function correoBienvenida(c: Cal) {
 export async function enviar(c: Cal, para: string, m: { asunto: string; html: string; texto: string }) {
   const user = Deno.env.get(c.gmail + "_USER") ?? Deno.env.get("GMAIL_USER")!;
   const pass = Deno.env.get(c.gmail + "_APP_PASSWORD") ?? Deno.env.get("GMAIL_APP_PASSWORD")!;
-  const client = new SMTPClient({ connection: { hostname: "smtp.gmail.com", port: 465, tls: true, auth: { username: user, password: pass } } });
+  const lim = "dic" + crypto.randomUUID().replace(/-/g, "");
+  const mensaje = [
+    `From: ${cabecera(c.firma + " ❤️")} <${user}>`,
+    `To: <${para}>`,
+    `Subject: ${cabecera(m.asunto)}`,
+    `Date: ${new Date().toUTCString()}`,
+    `Message-ID: <${crypto.randomUUID()}@${user.split("@")[1] ?? "gmail.com"}>`,
+    "MIME-Version: 1.0",
+    `Content-Type: multipart/alternative; boundary="${lim}"`,
+    "",
+    `--${lim}`,
+    'Content-Type: text/plain; charset="utf-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    trozos(m.texto),
+    `--${lim}`,
+    'Content-Type: text/html; charset="utf-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    trozos(m.html),
+    `--${lim}--`,
+  ].join("\r\n");
+  await porSmtp(user, pass, para, mensaje);
+}
+
+// Cliente SMTP mínimo sobre TLS: Gmail en el puerto 465.
+async function porSmtp(user: string, pass: string, para: string, mensaje: string) {
+  const conn = await Deno.connectTls({ hostname: "smtp.gmail.com", port: 465 });
+  const buf = new Uint8Array(65536);
+  let resto = "";
+  const leer = async () => {
+    for (;;) {
+      const m = resto.match(/^(?:\d{3}-[^\n]*\n)*(\d{3}) [^\n]*\n/);
+      if (m) { resto = resto.slice(m[0].length); return { codigo: Number(m[1]), texto: m[0].trim() }; }
+      const n = await conn.read(buf);
+      if (n === null) throw new Error("SMTP: la conexión se cerró");
+      resto += DEC.decode(buf.subarray(0, n));
+    }
+  };
+  const decir = async (linea: string, esperado: number, etiqueta = linea.split(" ")[0]) => {
+    await conn.write(ENC.encode(linea + "\r\n"));
+    const r = await leer();
+    if (r.codigo !== esperado) throw new Error(`SMTP ${etiqueta}: ${r.texto}`);
+    return r;
+  };
   try {
-    await client.send({ from: `${c.firma} ❤️ <${user}>`, to: para, subject: m.asunto, content: m.texto, html: m.html });
-  } finally { await client.close(); }
+    const saludo = await leer();
+    if (saludo.codigo !== 220) throw new Error(`SMTP saludo: ${saludo.texto}`);
+    await decir("EHLO diciembre-contigo", 250);
+    await decir("AUTH LOGIN", 334);
+    await decir(b64(user), 334, "usuario");
+    await decir(b64(pass), 235, "contraseña");
+    await decir(`MAIL FROM:<${user}>`, 250);
+    await decir(`RCPT TO:<${para}>`, 250);
+    await decir("DATA", 354);
+    await conn.write(ENC.encode(mensaje + "\r\n.\r\n"));
+    const fin = await leer();
+    if (fin.codigo !== 250) throw new Error(`SMTP envío: ${fin.texto}`);
+    try { await decir("QUIT", 221); } catch { /* da igual */ }
+  } finally {
+    try { conn.close(); } catch { /* ya estaba cerrada */ }
+  }
 }
 
 export const CORS = {
