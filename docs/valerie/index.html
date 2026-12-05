@@ -137,6 +137,19 @@ h1{font:700 clamp(36px,7vw,58px)/1.02 Fraunces,Georgia,serif;margin:0;text-wrap:
 .disco .yt{aspect-ratio:16/9;max-width:290px;margin:0 auto 10px}
 @media(prefers-reduced-motion:reduce){.vinilo{animation:none}.brazo{transition:none}}
 .tema{display:inline-block;margin:0 0 10px;background:rgba(0,0,0,.06);border-radius:99px;padding:6px 14px;font-weight:700;font-size:15px}
+/* Ranura pa' mandarle un mensajito a quien firma */
+.buzon{margin-top:16px;border-radius:14px;background:rgba(0,0,0,.05);border:1.5px dashed var(--cv);padding:14px;text-align:center}
+.buzon .boca{position:relative;height:52px;width:160px;margin:0 auto 4px;overflow:hidden}
+.buzon .boca::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:11px;border-radius:99px;background:var(--cv);box-shadow:inset 0 4px 6px rgba(0,0,0,.55)}
+.buzon .sobre{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font-size:32px;line-height:1;transition:transform .7s cubic-bezier(.5,-.3,.6,1),opacity .7s ease}
+.buzon.enviado .sobre{transform:translateX(-50%) translateY(30px) scale(.65);opacity:0}
+.buzon-t{font:700 21px/1.25 Caveat,cursive;color:var(--cv);margin:0 0 10px}
+.buzon textarea{display:block;width:100%;box-sizing:border-box;min-height:86px;resize:vertical;border-radius:12px;border:1.5px solid rgba(0,0,0,.18);background:#fff;color:var(--cink);font:16px/1.4 "DM Sans",sans-serif;padding:10px 12px;margin:0 0 10px}
+.buzon textarea:focus{outline:none;border-color:var(--cv);box-shadow:0 0 0 3px rgba(0,0,0,.09)}
+.buzon-msg{font:700 22px/1.25 Caveat,cursive;color:var(--cv);margin:10px 0 0}
+.buzon-msg:empty{display:none}
+.buzon.enviado .buzon-t,.buzon.enviado textarea,.buzon.enviado .btn{display:none}
+@media(prefers-reduced-motion:reduce){.buzon .sobre{transition:none}}
 .polaroid .vacia{width:300px;max-width:100%;aspect-ratio:4/3;display:grid;place-items:center;background:linear-gradient(135deg,var(--in1),var(--in2));color:var(--inic);font:700 22px Caveat,cursive;text-align:center;padding:12px}
 /* Boleto tapado dentro de la carta */
 .tkt{-webkit-appearance:none;appearance:none;border:0;font:inherit;width:100%;display:flex;align-items:stretch;border-radius:14px;overflow:hidden;background:var(--cv);color:#fff;cursor:pointer;text-align:left;position:relative;box-shadow:0 10px 24px -8px var(--cv);animation:llama 2.4s ease-in-out infinite;-webkit-mask:radial-gradient(circle at 0 50%,transparent 12px,#000 13px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 12px,#000 13px) right/51% 100% no-repeat;mask:radial-gradient(circle at 0 50%,transparent 12px,#000 13px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 12px,#000 13px) right/51% 100% no-repeat}
@@ -225,13 +238,13 @@ const CONFIG = {
   {"d": 3, "tipo": "cupon", "titulo": "Un vale de puro amor 🎟️💙", "texto": "Este vale es tuyo y de nadie más. No caduca, no se devuelve y viene con besitos incluidos 😘✨", "vale": "Una cita sorpresa planeada 100% por mí 🌹", "cta": "Toca aquí pa' descubrir tu cita 💙"},
   {"d": 4, "tipo": "cancion", "titulo": "La canción que suena en mi corazón 🎶", "texto": "Cada vez que escucho esta canción, mi corazón hace pum pum pum 💓 y solo pienso en ti.\nPóntela, cierra los ojitos y piensa en mí 🥺💙", "tema": "Carita linda – Alleh", "link": "https://www.youtube.com/watch?v=ypvA6lf1VcU"},
   {"d": 5, "tipo": "trivia", "titulo": "Pregunta importantísima 🧐", "texto": "Contesta con el corazón 💙", "pregunta": "¿Quién es la novia más bella del mundo mundial? 🌍", "opciones": ["Una actriz de Hollywood 🎬", "Miss Universo 👸", "Valerie, obvio 💙"], "correcta": 2, "resp": "¡Correctoooo! 🎉 Ni Miss Universo te llega, mi reina 👑💙"},
-  {"d": 6, "tipo": "foto", "titulo": "Nosotros, mi cosa favorita 📸💙", "texto": "Mira qué bonitos nos vemos 🥹\nTú brillando como siempre ✨ y yo con cara de enamorado. Porque eso es lo que soy: un enamorado tuyo 💘", "foto": "fotos/dia6.jpg"},
+  {"d": 6, "tipo": "foto", "titulo": "Nosotros, mi cosa favorita 📸💙", "texto": "Mira qué bonitos nos vemos 🥹\nTú brillando como siempre ✨ y yo con cara de enamorado. Porque eso es lo que soy: un enamorado tuyo 💘", "foto": "fotos/dia6.jpg", "ranura": "Mándame un mensajito, que me llega al correo 💌"},
   {"d": 7, "tipo": "reto", "titulo": "Misión del día 💪💙", "texto": "Hoy tu misión es mandarme una selfie con tu mejor carita de amor 🤳😍\nY que sepas que la voy a poner de fondo de pantalla 📱💙"},
   {"d": 8, "tipo": "razon", "titulo": "Razón #2 por la que te adoro 💙", "texto": "Porque eres mi lugar seguro 🏡💙\nCuando el mundo está loco, me acuerdo de ti y todo se pone en calma. Eres mi paz, mi vida 🕊️✨"},
   {"d": 9, "tipo": "cupon", "titulo": "Vale súper especial 🎁", "texto": "Canjéalo un día que estés cansadita o estresada 🥺💙", "vale": "Un día entero de consentirte: masajito, comidita y mimos 💆‍♀️", "cta": "Toca aquí pa' descubrir tu sorpresa 💙"},
   {"d": 10, "tipo": "carta", "titulo": "Una cartita porque sí 💌", "texto": "Hoy no es una fecha especial…\npero tú haces especial cualquier día 🥹💙\nGracias por existir, por quererme bonito y por aguantar mis locuras 🤪\nEres lo mejor que tengo ✨"},
   {"d": 11, "tipo": "pista", "titulo": "Pista #1 de tu regalo 🕵️‍♀️🎁", "texto": "Tu regalo es algo que te va a hacer sonreír cada vez que lo veas 😊💙\n¿Ya tienes alguna idea? 👀"},
-  {"d": 12, "tipo": "cancion", "titulo": "Otra canción pa' mi reina 🎧👑", "texto": "Esta la escuché en la guagua y me puse a sonreír como un tonto pensando en ti 🙈💙\nDesde hoy es nuestra, ¿okay? 🎶", "tema": "Cabernet", "link": "https://www.youtube.com/watch?v=E3SL9i8egOs"},
+  {"d": 12, "tipo": "cancion", "titulo": "Otra canción pa' mi reina 🎧👑", "texto": "Esta la escuché en la guagua y me puse a sonreír como un tonto pensando en ti 🙈💙\nDesde hoy es nuestra, ¿okay? 🎶", "tema": "Cabernet", "link": "https://www.youtube.com/watch?v=E3SL9i8egOs", "ranura": "Dime qué te hizo sentir la canción 💌"},
   {"d": 13, "tipo": "reto", "titulo": "Reto romántico 💘", "texto": "Hoy te toca contarme tu recuerdo favorito de nosotros 🥹\nPor audio, por mensaje o en persona con un abrazo bien apretao 🤗💙"},
   {"d": 14, "tipo": "trivia", "titulo": "Trivia del amor 💙", "texto": "Piensa bien tu respuesta 🤔", "pregunta": "¿Cuánto te amo? 📏", "opciones": ["Un chin 🤏", "Mucho 💪", "Hasta la luna y de vuelta 🌙 (y otra vez de ida)"], "correcta": 2, "resp": "¡Exacto! 🌙✨ Y si se me acaba el espacio, me invento otro universo pa' seguir amándote. Te amo 3 millones 💙"},
   {"d": 15, "tipo": "cupon", "titulo": "Vale de abrazo infinito 🤗", "texto": "Canjeable en cualquier momento, sin aviso previo 💙", "vale": "Un abrazo bien apretao de esos que curan todo 🫂", "cta": "Toca aquí pa' descubrir tu regalito 💙"},
@@ -396,6 +409,31 @@ function montarDisco(id){
     },500);
   });
 }
+// Ranura: ella escribe un mensajito y le llega por correo a quien firma el calendario.
+function montarRanura(d){
+  const z=$("buzon"),ta=$("mnsj"),b=$("bmnsj"),m=$("mnsjMsg"),llave="adviento-mensajito-"+C.id+"-"+d;
+  const falso=!API||SIM||PRUEBA||location.protocol==="file:";
+  try{if(!falso&&localStorage.getItem(llave)){z.classList.add("enviado");m.textContent="Ya me lo mandaste "+C.corazon+" Gracias 🥹";return}}catch(e){}
+  b.addEventListener("click",async()=>{
+    const txt=ta.value.trim().slice(0,400);
+    if(txt.length<2){m.textContent="Escríbeme algo primero 👀";ta.focus();return}
+    b.disabled=true;b.textContent="Enviando…";m.textContent="";
+    try{
+      if(falso)await new Promise(r=>setTimeout(r,600));
+      else{
+        const r=await fetch(API.replace("suscribir","mensajito"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cal:C.id,dia:d,texto:txt})});
+        const j=await r.json().catch(()=>({}));
+        if(!r.ok)throw new Error(j.error||"error");
+        try{localStorage.setItem(llave,"1")}catch(e){}
+      }
+      z.classList.add("enviado");
+      m.textContent="¡Volando pa' allá! 💌 Ya le llegó "+C.corazon;
+      fiesta(innerWidth/2,innerHeight/2);
+    }catch(err){
+      m.textContent="No se pudo ahora mismo. Inténtalo en un ratico 🥺";
+    }finally{b.disabled=false;b.textContent="Echarlo en la ranura 💌"}
+  });
+}
 const velo=$("velo"),carta=$("carta");let ultimo=null;
 function abrir(d){
   pararDisco();
@@ -411,9 +449,11 @@ function abrir(d){
   if(it.tipo!=="foto"&&it.tipo!=="cupon"&&it.foto)extra+='<div class="polaroid">'+'<img src="'+esc(it.foto)+'" alt="Foto">'+'</div>';
   if(it.tipo==="foto")extra='<div class="polaroid">'+(it.foto?'<img src="'+esc(it.foto)+'" alt="Foto">':'<div class="vacia">Aquí va la foto 📸</div>')+'</div>';
   if(it.tipo==="trivia")extra='<p style="font-weight:700;margin:0 0 8px">'+esc(it.pregunta)+'</p><div class="opciones">'+it.opciones.map((o,i)=>'<button class="btn" data-i="'+i+'">'+esc(o)+'</button>').join("")+'</div><p class="resp" id="resp" hidden></p>';
+  if(it.ranura)extra+='<div class="buzon" id="buzon"><div class="boca"><span class="sobre">💌</span></div><p class="buzon-t">'+esc(it.ranura)+'</p><textarea id="mnsj" rows="3" maxlength="400" placeholder="Escríbeme aquí…" aria-label="Tu mensajito"></textarea><button class="btn" id="bmnsj" type="button">Echarlo en la ranura 💌</button><p class="buzon-msg" id="mnsjMsg"></p></div>';
   carta.innerHTML=RAMITA+'<button class="cerrar" aria-label="Cerrar">×</button><span class="etq">Día '+d+' · '+esc(it.etiqueta||ETQ[it.tipo])+'</span><h2 id="ctitulo">'+esc(it.titulo)+'</h2><p class="texto">'+esc(it.texto)+'</p>'+(extra?'<div class="extra">'+extra+'</div>':'')+'<p class="firma">— '+esc(C.firma)+'</p>';
   velo.classList.add("ver");carta.querySelector(".cerrar").focus();
   if(it.tipo==="cancion"&&it.link){const _yt=it.link.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/);if(_yt)montarDisco(_yt[1]);}
+  if(it.ranura)montarRanura(d);
   if(it.tipo==="cupon")$("tkt").addEventListener("click",()=>{velo.classList.remove("ver");abrirBoleto(it,d)});
   if(it.tipo==="trivia")carta.querySelector(".opciones").addEventListener("click",ev=>{
     const o=ev.target.closest(".btn");if(!o)return;const i=+o.dataset.i,r=$("resp");

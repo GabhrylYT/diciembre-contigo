@@ -101,6 +101,17 @@ with sync_playwright() as p:
                 sello = pg.get_attribute(".disco .sello img", "src") or ""
                 check(vid in sello, f"{cal}: el sello del vinilo no es de esa canción")
                 check(pg.locator(".disco .yt").count() == 1, f"{cal}: falta el reproductor de YouTube")
+            if it.get("ranura"):
+                check(pg.locator("#buzon textarea").count() == 1, f"{cal} día {d}: la ranura no tiene dónde escribir")
+                check(it["ranura"][:12] in pg.inner_text("#buzon"), f"{cal} día {d}: la ranura no dice su texto")
+                pg.click("#bmnsj"); pg.wait_for_timeout(120)
+                check("primero" in pg.inner_text("#mnsjMsg"), f"{cal} día {d}: la ranura acepta mensajito vacío")
+                pg.fill("#mnsj", "Te amo mucho, mi amor 💙")
+                pg.click("#bmnsj"); pg.wait_for_timeout(1000)
+                check(pg.locator("#buzon.enviado").count() == 1, f"{cal} día {d}: el mensajito no entró en la ranura")
+                check("lleg" in pg.inner_text("#mnsjMsg"), f"{cal} día {d}: la ranura no avisa que se mandó")
+            else:
+                check(pg.locator("#buzon").count() == 0, f"{cal} día {d}: hay ranura donde no debe haberla")
             if it["tipo"] == "foto":
                 check(pg.locator(".polaroid").count() == 1, f"{cal} día {d}: sin marco de foto")
             check(pg.inner_text(".firma").endswith("Gabhryl" if cal == "valerie" else "Fraylin"), f"{cal} día {d}: firma mal")
