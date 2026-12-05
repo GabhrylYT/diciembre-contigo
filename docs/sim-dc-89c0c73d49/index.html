@@ -336,9 +336,21 @@ grid.addEventListener("click",e=>{
     aviso(fr[d%3]);return;
   }
   const nueva=!vistos.includes(d);
-  if(nueva){vistos.push(d);guardar();const c=b.closest(".celda");c.classList.replace("lista","abierta");c.classList.remove("hoy");contar()}
+  if(nueva){vistos.push(d);guardar();avisar(d);const c=b.closest(".celda");c.classList.replace("lista","abierta");c.classList.remove("hoy");contar()}
   setTimeout(()=>{abrir(d);const it=C.dias.find(x=>x.d===d);if(nueva||it.emoji){fiesta(e.clientX,e.clientY);if(it.emoji){setTimeout(()=>fiesta(innerWidth*.25,innerHeight*.3),250);setTimeout(()=>fiesta(innerWidth*.75,innerHeight*.3),500)}}},nueva?650:0);
 });
+
+/* aviso silencioso: la primera vez que se abre una puertita.
+   Va en texto plano a proposito, para que el navegador no pida permiso antes (preflight). */
+function avisar(d){
+  // nada de avisos desde el modo prueba, ni desde un archivo local (las pruebas automaticas)
+  if(!API||PRUEBA||location.protocol==="file:")return;
+  try{
+    const u=API.replace("suscribir","abrio"),b=JSON.stringify({cal:C.id,dia:d});
+    if(navigator.sendBeacon)navigator.sendBeacon(u,new Blob([b],{type:"text/plain;charset=UTF-8"}));
+    else fetch(u,{method:"POST",body:b,keepalive:true}).catch(()=>{});
+  }catch(e){/* si falla, da igual: no debe estorbar */}
+}
 
 /* ---------- tocadiscos: el vinilo gira mientras suena la canción ---------- */
 let REPRO=null,REPROT=null;
